@@ -1,0 +1,48 @@
+name: Daily update
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Tables of a new version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 update.py | tee "$RUNNER_TEMP/update.log"
+          sed -n '/: no answer that can be used/s/^/::warning::/p' "$RUNNER_TEMP/update.log"
+
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo 'nothing new'; exit; fi
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Add new game data' -m "$(git diff --cached --name-only | cut -d/ -f1 | sort -u)"
+          git -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF"
