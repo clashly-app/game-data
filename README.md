@@ -8,7 +8,8 @@ The numbers the game itself uses (health, damage, ranges, times, prices), saved 
 | `<version>/fingerprint.json` | The game's own list of all its files with SHA-1 checksums; its `sha` is the ID of this build |
 | `<version>/CHANGES.md` | What changed against an older version (its first line says which) |
 
-This project is not affiliated with or endorsed by Supercell. The data belongs to Supercell.
+This project is not affiliated with or endorsed by Supercell. The data belongs to Supercell. The [MIT licence](LICENSE) covers `update.py` and the
+other files written for this repository, not the data in the version folders.
 
 ## Which file answers which question
 
